@@ -62,6 +62,22 @@ flowchart LR
    | **farmOS Core Admin (Drupal UI)** | http://localhost:8080 | `admin` / `admin123` |
    | **IoT Simulator Swagger API Docs** | http://localhost:8001/docs | Không yêu cầu |
 
+## Tối ưu cho máy cấu hình yếu (4GB–8GB RAM)
+
+Hệ thống đã được tinh chỉnh sẵn để chạy mượt trên laptop/PC cấu hình thấp (tổng giới hạn RAM ~`768 MB` cho 4 container chạy nền):
+
+- **farmOS / PHP / Apache**: Tắt Xdebug, bật OPcache cố định và giới hạn `mpm_prefork` (`StartServers 2`, `MaxRequestWorkers 12`).
+- **PostgreSQL 16**: Cấu hình `shared_buffers=32MB`, `max_connections=30`, `mem_limit: 192m`.
+- **Python & Nginx**: Đóng gói `python:3.12-alpine`, Nginx chạy 1 worker kèm nén Gzip và tắt access log không cần thiết; chu kỳ IoT mặc định `30s` và tự tạm dừng polling khi tab ẩn.
+- **Mẹo giảm RAM Docker Desktop trên Windows**: Tạo/cập nhật file `%UserProfile%\.wslconfig`:
+  ```ini
+  [wsl2]
+  memory=2GB
+  processors=2
+  swap=1GB
+  ```
+- **Chế độ siêu nhẹ không cần Docker** (chỉ ~100 MB RAM): Chạy riêng `cd dashboard; npm install; npm run dev` để sử dụng toàn bộ giao diện ở chế độ Demo cục bộ.
+
 ## Chạy riêng Frontend ở chế độ phát triển (Local Dev)
 
 Nếu bạn muốn phát triển giao diện React mà chưa cần chạy Docker (tự động dùng dữ liệu Demo cục bộ nếu backend chưa bật, hoặc tự proxy tới `localhost:8080` & `localhost:8001` khi backend đang chạy):

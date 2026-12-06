@@ -1,7 +1,27 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "2"
+
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    mem_limit: 192m
+    logging: *default-logging
+    command:
+      - postgres
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - max_connections=30
+      - -c
+      - effective_cache_size=96MB
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-farm}
       POSTGRES_USER: ${POSTGRES_USER:-farm}
@@ -17,6 +37,8 @@ services:
   farmos:
     build: ./farmos
     restart: unless-stopped
+    mem_limit: 384m
+    logging: *default-logging
     depends_on:
       db:
         condition: service_healthy
@@ -38,6 +60,8 @@ services:
 
   seeder:
     build: ./scripts
+    mem_limit: 128m
+    logging: *default-logging
     depends_on:
       farmos:
         condition: service_healthy
@@ -53,6 +77,8 @@ services:
   iot-simulator:
     build: ./iot-simulator
     restart: unless-stopped
+    mem_limit: 128m
+    logging: *default-logging
     depends_on:
       farmos:
         condition: service_healthy
@@ -65,11 +91,13 @@ services:
       FARMOS_ADMIN_USER: ${FARMOS_ADMIN_USER:-admin}
       FARMOS_ADMIN_PASS: ${FARMOS_ADMIN_PASS:-admin123}
       STATE_FILE: /data/sensors.json
-      IOT_INTERVAL_SECONDS: ${IOT_INTERVAL_SECONDS:-15}
+      IOT_INTERVAL_SECONDS: ${IOT_INTERVAL_SECONDS:-30}
 
   dashboard:
     build: ./dashboard
     restart: unless-stopped
+    mem_limit: 64m
+    logging: *default-logging
     depends_on:
       farmos:
         condition: service_started

@@ -15,7 +15,7 @@ import { CropsPage } from "./pages/CropsPage";
 import { LogsPage } from "./pages/LogsPage";
 import { SensorsPage } from "./pages/SensorsPage";
 
-const INIT_IOT: IotStatus = { running: true, scenario: "normal", intervalSeconds: 15, sensorCount: 4, streamCount: 12, lastPushAt: Math.floor(Date.now() / 1000), totalPushed: 48, lastError: null };
+const INIT_IOT: IotStatus = { running: true, scenario: "normal", intervalSeconds: 30, sensorCount: 4, streamCount: 12, lastPushAt: Math.floor(Date.now() / 1000), totalPushed: 48, lastError: null };
 
 export const App: React.FC = () => {
   const isAdmin = window.location.port === "8080" || new URLSearchParams(window.location.search).get("role") === "admin";
@@ -68,12 +68,13 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const id = window.setInterval(async () => {
+      if (document.hidden) return;
       if (iotLive) {
         try { const iot = await fetchIotRemote(); setIotStatus(iot.status); if (iot.sensors.length) setSensors(iot.sensors); setAlerts(iot.alerts); } catch { /* ignore */ }
       } else if (iotStatus.running) {
         setSensors((prev) => { const n = stepDemoSensors(prev, iotStatus.scenario, iotStatus); setAlerts(n.alerts); setIotStatus(n.status); return n.sensors; });
       }
-    }, 15000);
+    }, 30000);
     return () => window.clearInterval(id);
   }, [iotLive, iotStatus]);
 
